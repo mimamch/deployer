@@ -5,7 +5,6 @@ const createLogger = (appName: string) => {
   const logPath = `./logs/${appName}.log`;
   return (...message: string[]) => {
     // write log in log file
-    console.log(message);
     let log = "";
     if (existsSync(logPath)) {
       log = `${readFileSync(logPath, "utf-8")}\n`;
