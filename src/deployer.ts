@@ -49,7 +49,7 @@ const spawner = async (
 
     child.stderr.on("data", (data) => {
       logger(String(data));
-      exit(String(data));
+      //   exit(String(data));
     });
 
     child.on("close", (code) => {
