@@ -6,6 +6,7 @@
   "dependencies": {
     "@hono/node-server": "^1.12.2",
     "@types/node": "^22.5.4",
-    "hono": "^4.6.1"
+    "hono": "^4.6.1",
+    "tsx": "^4.19.1"
   }
 }
