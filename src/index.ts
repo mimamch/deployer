@@ -5,7 +5,10 @@ import { logger } from "hono/logger";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
 import { existsSync, write, writeFileSync } from "fs";
+import { Resend } from "resend";
 // import apps from "./apps.json";
+import "dotenv/config";
+import { sendDeployFailedEmail, sendDeploySuccessEmail } from "./notify";
 
 const app = new Hono();
 
@@ -21,6 +24,9 @@ app.get("/redeploy/:app_name", async (c) => {
     name: string;
     path: string;
     cmd: string[];
+    notify: {
+      email: string[];
+    };
   }[];
 
   const app = apps.find((app) => app.name === c.req.param().app_name);
@@ -33,12 +39,30 @@ app.get("/redeploy/:app_name", async (c) => {
     );
   }
 
+  const deployStart = new Date();
+
   deployer({
     appName: app.name,
     prompts: [`cd ${app.path}`, ...app.cmd],
   })
-    .then((res) => res)
-    .catch((err) => err);
+    .then((res) => {
+      const deployEnd = new Date();
+      const deployTime = deployEnd.getTime() - deployStart.getTime() / 1000;
+      sendDeploySuccessEmail({
+        appName: app.name,
+        deployTime,
+        emails: app.notify.email,
+      }).catch((err) => err);
+    })
+    .catch((err) => {
+      const deployEnd = new Date();
+      const deployTime = deployEnd.getTime() - deployStart.getTime() / 1000;
+      sendDeployFailedEmail({
+        appName: app.name,
+        deployTime,
+        emails: app.notify.email,
+      }).catch((err) => err);
+    });
 
   return c.json({
     message: "Deploy is in progress",
