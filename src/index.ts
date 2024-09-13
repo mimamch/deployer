@@ -47,7 +47,9 @@ app.get("/redeploy/:app_name", async (c) => {
   })
     .then((res) => {
       const deployEnd = new Date();
-      const deployTime = deployEnd.getTime() - deployStart.getTime() / 1000;
+      const deployTime = Math.ceil(
+        (deployEnd.getTime() - deployStart.getTime()) / 1000
+      );
       sendDeploySuccessEmail({
         appName: app.name,
         deployTime,
@@ -56,7 +58,9 @@ app.get("/redeploy/:app_name", async (c) => {
     })
     .catch((err) => {
       const deployEnd = new Date();
-      const deployTime = deployEnd.getTime() - deployStart.getTime() / 1000;
+      const deployTime = Math.ceil(
+        (deployEnd.getTime() - deployStart.getTime()) / 1000
+      );
       sendDeployFailedEmail({
         appName: app.name,
         deployTime,
