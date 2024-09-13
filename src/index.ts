@@ -52,7 +52,7 @@ app.get("/redeploy/:app_name", async (c) => {
         appName: app.name,
         deployTime,
         emails: app.notify.email,
-      }).catch((err) => err);
+      }).catch((err) => console.log(err));
     })
     .catch((err) => {
       const deployEnd = new Date();
@@ -61,7 +61,7 @@ app.get("/redeploy/:app_name", async (c) => {
         appName: app.name,
         deployTime,
         emails: app.notify.email,
-      }).catch((err) => err);
+      }).catch((err) => console.log(err));
     });
 
   return c.json({
