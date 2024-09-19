@@ -1,5 +1,5 @@
 import { exec, spawn } from "child_process";
-import { deployer } from "./deployer";
+import { deployer, readLog } from "./deployer";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { cors } from "hono/cors";
@@ -65,6 +65,7 @@ app.get("/redeploy/:app_name", async (c) => {
         appName: app.name,
         deployTime,
         emails: app.notify.email,
+        reason: readLog(app.name),
       }).catch((err) => console.log(err));
     });
 

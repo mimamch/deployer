@@ -18,11 +18,12 @@ export const sendDeployFailedEmail = async (props: {
   emails: string[];
   appName: string;
   deployTime: number;
+  reason: string;
 }) => {
   await resend.emails.send({
     from: process.env.RESEND_EMAIL_SENDER ?? "",
     subject: `❌ [${props.appName.toUpperCase()}] Your Application Failed To Deploy`,
     to: props.emails,
-    text: `Your app ${props.appName} has failed to deploy in ${props.deployTime} seconds`,
+    text: `Your app ${props.appName} has failed to deploy in ${props.deployTime} seconds\n\nReason: \n${props.reason}`,
   });
 };

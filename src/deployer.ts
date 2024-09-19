@@ -1,13 +1,28 @@
 import { exec, spawn } from "child_process";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 
+export const readLog = (appName: string) => {
+  const logPath = `./logs/${appName}.log`;
+  if (existsSync(logPath)) {
+    return readFileSync(logPath, "utf-8");
+  }
+  return "";
+};
+
+const clearLog = (appName: string) => {
+  const logPath = `./logs/${appName}.log`;
+  if (existsSync(logPath)) {
+    writeFileSync(logPath, "");
+  }
+};
+
 const createLogger = (appName: string) => {
   const logPath = `./logs/${appName}.log`;
   return (...message: string[]) => {
     // write log in log file
     let log = "";
     if (existsSync(logPath)) {
-      log = `${readFileSync(logPath, "utf-8")}\n`;
+      log = readLog(appName);
     }
     writeFileSync(logPath, `${log}${message.join("\n")}`);
   };
@@ -17,6 +32,7 @@ export const deployer = async (props: {
   appName: string;
   prompts: string[];
 }) => {
+  clearLog(props.appName);
   const logger = createLogger(props.appName);
   await spawner(props.prompts.join(" && "), logger);
 };
