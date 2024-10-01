@@ -19,6 +19,8 @@ if (!existsSync("./apps.json")) {
   writeFileSync("./apps.json", "[]");
 }
 
+const deployerRunning = new Map<string, Date>();
+
 app.get("/redeploy/:app_name", async (c) => {
   const apps = require("../apps.json") as {
     name: string;
@@ -38,6 +40,16 @@ app.get("/redeploy/:app_name", async (c) => {
       404
     );
   }
+
+  if (deployerRunning.has(app.name)) {
+    return c.json(
+      {
+        message: `Deployer is already running for ${app.name}`,
+      },
+      400
+    );
+  }
+  deployerRunning.set(app.name, new Date());
 
   const deployStart = new Date();
 
@@ -67,6 +79,9 @@ app.get("/redeploy/:app_name", async (c) => {
         emails: app.notify.email,
         reason: readLog(app.name),
       }).catch((err) => console.log(err));
+    })
+    .finally(() => {
+      deployerRunning.delete(app.name);
     });
 
   return c.json({
