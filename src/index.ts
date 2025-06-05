@@ -1,14 +1,14 @@
-import { exec, spawn } from "child_process";
 import { deployer, readLog } from "./deployer";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
 import { existsSync, write, writeFileSync } from "fs";
-import { Resend } from "resend";
-// import apps from "./apps.json";
 import "dotenv/config";
 import { sendDeployFailedEmail, sendDeploySuccessEmail } from "./notify";
+import mainRouter from "./app/route";
+import { Application } from "./type";
+import { getApps } from "./get-apps";
 
 const app = new Hono();
 
@@ -21,33 +21,20 @@ if (!existsSync("./apps.json")) {
 
 const deployerRunning = new Map<string, Date>();
 
-app.get("/redeploy/:app_name", async (c) => {
-  const apps = require("../apps.json") as {
-    name: string;
-    path: string;
-    cmd: string[];
-    notify: {
-      email: string[];
-    };
-  }[];
+app.route("/", mainRouter);
 
-  const app = apps.find((app) => app.name === c.req.param().app_name);
+app.post("/redeploy", async (c) => {
+  const apps = (await getApps()) as Application[];
+
+  const body = await c.req.formData();
+
+  const app = apps.find((app) => app.name === body.get("app"));
   if (!app) {
-    return c.json(
-      {
-        message: "App not found",
-      },
-      404
-    );
+    return c.text("App not found", 404);
   }
 
   if (deployerRunning.has(app.name)) {
-    return c.json(
-      {
-        message: `Deployer is already running for ${app.name}`,
-      },
-      400
-    );
+    return c.text(`Deployer is already running for ${app.name}`, 400);
   }
   deployerRunning.set(app.name, new Date());
 
@@ -84,15 +71,13 @@ app.get("/redeploy/:app_name", async (c) => {
       deployerRunning.delete(app.name);
     });
 
-  return c.json({
-    message: "Deploy is in progress",
-  });
+  return c.text(`Deploying ${app.name}`);
 });
 
 serve(
   {
     fetch: app.fetch,
-    port: 12345,
+    port: Number(process.env.PORT || 12345),
   },
   (info) => {
     console.log(
