@@ -1,0 +1,8 @@
+[
+  {
+    "name": "example-app",
+    "path": "./",
+    "cmd": ["echo 'Hello, World!'"],
+    "notify": []
+  }
+]
