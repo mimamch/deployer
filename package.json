@@ -1,4 +1,7 @@
 {
+  "name": "deployer",
+  "version": "1.0.0",
+  "description": "A simple command runner service for your applications.",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts"

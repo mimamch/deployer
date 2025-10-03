@@ -4,16 +4,26 @@ import { logger } from "hono/logger";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
 import { existsSync, write, writeFileSync } from "fs";
-import "dotenv/config";
 import { sendDeployFailedEmail, sendDeploySuccessEmail } from "./notify";
 import mainRouter from "./app/route";
 import { Application } from "./type";
 import { getApps } from "./get-apps";
+import { basicAuth } from "hono/basic-auth";
+import { env, shouldEnableBasicAuth } from "./env";
 
 const app = new Hono();
 
 app.use(logger());
 app.use(cors());
+
+if (shouldEnableBasicAuth(env)) {
+  app.use(
+    basicAuth({
+      username: env.BASIC_AUTH_USERNAME,
+      password: env.BASIC_AUTH_PASSWORD,
+    })
+  );
+}
 
 if (!existsSync("./apps.json")) {
   writeFileSync("./apps.json", "[]");
@@ -77,7 +87,7 @@ app.post("/redeploy", async (c) => {
 serve(
   {
     fetch: app.fetch,
-    port: Number(process.env.PORT || 12345),
+    port: Number(env.PORT),
   },
   (info) => {
     console.log(
