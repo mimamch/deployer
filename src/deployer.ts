@@ -46,9 +46,9 @@ const spawner = async (
 
     const timeout = setTimeout(
       () => {
-        exit(`because 5 mintes time exceeded`);
+        exit(`because 15 minutes time exceeded`);
       },
-      1000 * 60 * 5 // 5 minutes
+      1000 * 60 * 15 // 15 minutes
     );
 
     const exit = (reason: string) => {
